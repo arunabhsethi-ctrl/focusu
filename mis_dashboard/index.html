@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FocusU MIS · FY 2026–27</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Helvetica,sans-serif;
+     background:#f0f4f8;color:#1a2a3a;min-height:100vh}
+/* Header */
+.phdr{background:#0f2044;color:#fff;padding:10px 24px;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.phdr-l{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:8px;flex-shrink:0;
+      background:linear-gradient(135deg,#3a7bd5,#00c9a7);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;font-size:13px;letter-spacing:-1px}
+.phdr-t{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.phdr-s{font-size:11px;color:#7ba3cc;margin-top:2px}
+.phdr-r{display:flex;align-items:center;gap:12px}
+.phdr-date{font-size:11px;color:#4a6a8a}
+.sample-banner{background:#b45309;color:#fff;font-size:11px;font-weight:600;
+               padding:2px 10px;border-radius:20px;display:none}
+/* Breadcrumb (path / tree navigator) — enlarged, bolder, with a helper chip */
+.bcrumb{background:#eef5ff;border-bottom:2px solid #cfe0f5;padding:7px 24px;
+        display:none;align-items:center;gap:8px;min-height:44px;font-size:15px;flex-wrap:wrap}
+.bc-hint{display:inline-flex;align-items:center;gap:4px;color:#4a6a8a;
+         font-size:12px;font-weight:700;font-style:italic;
+         background:#dbeafe;border:1px solid #bcd4f0;border-radius:12px;
+         padding:2px 10px;margin-right:6px;white-space:nowrap}
+.bc-link{color:#1a5fa8;cursor:pointer;font-weight:800;
+         text-decoration:underline;text-underline-offset:2px;padding:1px 4px;border-radius:5px}
+.bc-link:hover{color:#0a3d7a;background:#dbeeff}
+.bc-sep{color:#8fb0d6;font-weight:700;font-size:15px}
+.bc-cur{color:#0f2044;font-weight:800}
+/* Tab bar */
+.tab-bar{background:#fff;border-bottom:2px solid #d8e4f0;padding:0 24px;
+         display:flex;overflow-x:auto;position:sticky;top:0;z-index:50;
+         box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab-btn{padding:8px 16px 6px;font-size:13px;font-weight:600;color:#6a8aaa;
+         cursor:pointer;border:none;background:none;
+         border-bottom:3px solid transparent;margin-bottom:-2px;
+         white-space:nowrap;outline:none;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:#1a5fa8}
+.tab-btn.active{color:#0f2044;border-bottom-color:#1a5fa8}
+.tab-btn.ytd-t.active{color:#007a5e;border-bottom-color:#00b894}
+/* Content */
+.content{padding:12px 24px 32px;max-width:1360px;margin:0 auto}
+/* Card */
+.card{background:#fff;border-radius:8px;
+      box-shadow:0 2px 8px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04);
+      overflow:hidden;margin-bottom:12px}
+.card-hdr{padding:10px 16px;border-bottom:1px solid #eef2f7;
+          display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:#0f2044}
+.card-sub{font-size:12px;color:#6a8aaa;margin-top:1px}
+/* Small inline hint sitting in the "Item" header cell, next to the first offering */
+.hdr-hint{float:right;font-size:9.5px;font-weight:600;color:#1a5fa8;
+          text-transform:none;letter-spacing:0;font-style:italic;
+          margin-top:1px;opacity:.9}
+/* Summary pills */
+.pills{display:flex;gap:10px;flex-wrap:wrap;padding:10px 16px;
+       border-bottom:1px solid #eef2f7;background:#f9fbfc}
+.pill{background:#fff;border:1px solid #d8e4f0;border-radius:7px;padding:6px 14px;font-size:13px}
+.pill-lbl{color:#6a8aaa;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.pill-val{font-size:17px;font-weight:700;color:#0f2044;margin-top:1px}
+.pill-sub{font-size:11px;color:#8aabbb}
+/* Offering filter */
+.off-filter{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #eef2f7}
+.off-pill{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;
+          cursor:pointer;border:1px solid #c8d8e8;color:#6a8aaa;transition:all .15s;background:none}
+.off-pill:hover{border-color:#3a7bd5;color:#1a5fa8}
+.off-pill.sel{background:#0f2044;color:#fff;border-color:#0f2044}
+/* Table shared */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:7px 10px;font-size:11px;font-weight:700;text-transform:uppercase;
+         letter-spacing:.6px;color:#6a8aaa;background:#f7fafc;
+         border-bottom:2px solid #d8e4f0;text-align:right;white-space:nowrap}
+thead th.hl{text-align:left;color:#aabbc8}
+thead th.ht{color:#1a5fa8;background:#eef5ff}
+thead th.th-off{white-space:normal;word-break:normal;overflow-wrap:normal;cursor:pointer;
+                min-width:90px;line-height:1.2;text-align:center;vertical-align:middle;
+                font-size:10px;letter-spacing:.2px;padding:6px 5px}
+thead th.th-off:hover{background:#dbeeff;color:#004daa}
+tbody td{padding:5px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle}
+tbody td.tl{text-align:left;padding-left:24px;color:#4a6070;font-size:13px}
+tbody td.tn{text-align:right;color:#2c3e50;font-variant-numeric:tabular-nums}
+tbody td.tt{text-align:right;font-weight:600;color:#0f2044;
+            background:#f5f9ff;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f7fbff !important}
+tbody tr:hover td.tt{background:#eef4ff !important}
+/* P&L section rows */
+tr.sec-hdr > td{background:#0f2044 !important;color:#fff !important;
+                font-weight:700;font-size:11px;text-transform:uppercase;
+                letter-spacing:.9px;cursor:pointer;border-bottom:none !important;
+                padding:7px 14px;user-select:none}
+tr.sec-hdr:hover > td{background:#183060 !important}
+.arrow{display:inline-block;margin-right:7px;font-size:9px;
+       transition:transform .2s;transform:rotate(90deg);opacity:.7}
+tr.sec-hdr.closed .arrow{transform:rotate(0)}
+tr.r-tot > td{background:#edf2fb !important;font-weight:700;
+              border-top:2px solid #c5d8ee !important;color:#0a2040}
+tr.r-tot > td.tt{background:#dce8fa !important}
+tr.r-bold > td{font-weight:700;color:#0f2044}
+tr.r-kpi > td.tl{color:#6a7a8a;font-size:12px;font-style:italic}
+tr.r-kpi > td.tt{color:#1a5fa8}
+tr.sec-child.hidden{display:none}
+/* Clickable offering cells */
+td.off-link{cursor:pointer;transition:background .12s}
+td.off-link:hover{background:#dbeeff !important;color:#004daa !important}
+td.off-link:hover::after{content:" →";font-size:11px;opacity:.6}
+/* Programme rows */
+tr.prog-row{cursor:pointer}
+tr.prog-row:hover > td{background:#f0f8ff !important}
+tr.prog-row > td.tt{background:#f5f9ff}
+tr.prog-row:hover > td.tt{background:#dbeeff !important}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;
+       font-size:11px;font-weight:600;background:#e8f0fe;color:#1a5fa8}
+/* GM colouring */
+.gm-hi{color:#007a5e !important}
+.gm-md{color:#b07800 !important}
+.gm-lo{color:#c0392b !important}
+.neg{color:#c0392b !important}
+.pct-c{color:#1a5fa8 !important}
+/* Programme detail */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+@media(max-width:700px){.detail-grid{grid-template-columns:1fr}}
+.detail-box{background:#f7fafc;border:1px solid #d8e4f0;border-radius:7px;padding:10px 14px}
+.detail-box h4{font-size:11px;color:#6a8aaa;text-transform:uppercase;
+               letter-spacing:.6px;margin-bottom:8px}
+.d-row{display:flex;justify-content:space-between;padding:4px 0;
+       border-bottom:1px solid #eef2f7;font-size:13px}
+.d-row:last-child{border-bottom:none}
+.d-lbl{color:#5a7090}
+.d-val{font-weight:600;font-variant-numeric:tabular-nums}
+.d-row.total .d-lbl,.d-row.total .d-val{font-weight:700;color:#0f2044;font-size:14px}
+.gm-strip{display:flex;align-items:center;justify-content:space-between;
+          padding:10px 16px;background:#f0faf5;border-top:2px solid #c5e8d8}
+.gm-strip .g-lbl{font-size:13px;color:#5a7090}
+.gm-strip .g-val{font-size:19px;font-weight:800}
+.gm-strip .g-pct{font-size:13px;font-weight:700;margin-left:7px}
+/* Footer note */
+.tbl-note{padding:7px 16px;background:#f7fafc;border-top:1px solid #eef2f7;
+          font-size:11px;color:#8aaabb}
+</style>
+</head>
+<body>
+<!-- Header -->
+<div class="phdr">
+  <div class="phdr-l">
+    <div class="logo">FE</div>
+    <div>
+      <div class="phdr-t">FocusU Engage India Pvt Ltd</div>
+      <div class="phdr-s">MIS &nbsp;&middot;&nbsp; FY 2026&ndash;27</div>
+    </div>
+  </div>
+  <div class="phdr-r">
+    <span class="sample-banner" id="sampleBanner">Offline / no URL set — showing sample data</span>
+    <div class="phdr-date" id="genDate"></div>
+  </div>
+</div>
+<!-- Breadcrumb (hidden initially) -->
+<div class="bcrumb" id="bcrumb"></div>
+<!-- Loading overlay -->
+<div id="loadingOverlay" style="display:none;position:fixed;inset:0;z-index:999;
+     background:rgba(15,32,68,.82);align-items:center;justify-content:center;flex-direction:column;gap:14px">
+  <div style="width:40px;height:40px;border:4px solid rgba(255,255,255,.2);
+       border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+  <div style="color:#fff;font-size:14px;font-weight:600">Loading latest data…</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<!-- VIEW 1 : P&L -->
+<div id="v1">
+  <div class="tab-bar" id="tabBar"></div>
+  <div class="content">
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <colgroup>
+            <col style="min-width:220px">
+            <col style="width:110px"><col style="width:110px">
+            <col style="width:110px"><col style="width:110px"><col style="width:110px">
+            <col style="width:135px">
+          </colgroup>
+          <thead id="pHead"></thead>
+          <tbody id="pBody"></tbody>
+        </table>
+      </div>
+      <div class="tbl-note">All values in &#8377; unless shown otherwise</div>
+    </div>
+  </div>
+</div>
+<!-- VIEW 2 : Programmes list -->
+<div id="v2" style="display:none">
+  <div class="content">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title" id="v2Title">Programmes</div>
+          <div class="card-sub" id="v2Sub"></div>
+        </div>
+      </div>
+      <div class="pills" id="v2Pills"></div>
+      <div class="off-filter" id="v2Filter"></div>
+      <div class="tbl-wrap">
+        <table>
+          <colgroup>
+            <col style="width:145px"><col><col style="width:95px">
+            <col style="width:90px">
+            <col style="width:125px"><col style="width:115px">
+            <col style="width:115px"><col style="width:68px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="hl">Code</th>
+              <th class="hl">Client / Programme</th>
+              <th class="hl">Type</th>
+              <th>Date</th>
+              <th>Revenue</th><th>Direct Cost</th>
+              <th>Gross Margin</th><th>GM%</th>
+            </tr>
+          </thead>
+          <tbody id="v2Body"></tbody>
+        </table>
+      </div>
+      <div class="tbl-note" id="v2Note"></div>
+    </div>
+  </div>
+</div>
+<!-- VIEW 3 : Programme detail -->
+<div id="v3" style="display:none">
+  <div class="content">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title" id="v3Title">Programme Detail</div>
+          <div class="card-sub" id="v3Sub"></div>
+        </div>
+      </div>
+      <div class="detail-grid" id="v3Grid"></div>
+      <div class="gm-strip" id="v3GM"></div>
+    </div>
+  </div>
+</div>
+<script>
+// ================================================================
+// CONFIG — paste your Apps Script Web App URL here (one-time only)
+// ================================================================
+var GAS_DATA_URL = 'https://script.google.com/macros/s/AKfycbyod_goJA1HAV4qgvmNwtN0y6rHNtVhaT-1INHgnfOx347_2zqAdyMkcKWH6o5Ywk2h/exec'; // ← paste Web App URL here
+var SAMPLE_DATA = (function() {
+  function sr(rev, cnt, offs, dc, gm, ebitda, sm, ind) {
+    var g = [];
+    for (var i = 0; i < 54; i++) g.push(["","","","","","","",""]);
+    function s(n, l, b, c, d, e, f, tot) {
+      var r = g[n-1]; r[0]=l||""; r[1]=b||0; r[2]=c||0; r[3]=d||0; r[4]=e||0; r[5]=f||0; r[6]=tot||0;
+    }
+    g[2][0]="REVENUE"; g[8][0]="DIRECT COSTS";
+    g[24][0]="SALES & MARKETING"; g[33][0]="INDIRECT COSTS";
+    g[44][0]="PROFITABILITY"; g[48][0]="KEY METRICS";
+    s(4,"Revenue",offs[0],offs[1],offs[2],offs[3],offs[4],rev);
+    s(5,"No. of Programmes",0,0,0,0,0,cnt);
+    s(6,"Avg. Programme Size",0,0,0,0,0,cnt>0?Math.round(rev/cnt):0);
+    s(7,"Revenue Mix %",0,0,0,0,0,1);
+    g[9][0]="FLAP / Facilitator"; g[10][0]="Direct Execution"; g[11][0]="Air Travel";
+    g[12][0]="Accommodation"; g[13][0]="Material"; g[14][0]="Programme Expenses";
+    g[15][0]="Avg. Cost / Programme";
+    s(17,"Total Direct Cost",0,0,0,0,0,dc);
+    s(18,"Gross Margin ₹",0,0,0,0,0,gm);
+    s(19,"Gross Margin %",0,0,0,0,0,rev>0?gm/rev:0);
+    s(20,"GM as % of Total Revenue",0,0,0,0,0,rev>0?gm/rev:0);
+    g[20][0]="GM before Reimbursements"; g[21][0]="Reimbursements Charged";
+    s(23,"Adjusted Gross Margin",0,0,0,0,0,gm);
+    g[25][0]="CAT Payroll"; g[26][0]="Retainer (Strangway S&M)"; g[27][0]="FAB Commission";
+    g[28][0]="LX Payroll"; g[29][0]="Marketing Costs (Actual)"; g[30][0]="Marketing Target";
+    s(32,"Total Sales & Marketing",0,0,0,0,0,sm);
+    g[34][0]="IT & Software"; g[35][0]="Services & Consulting"; g[36][0]="HR - Antara";
+    g[37][0]="Finance & Admin"; g[38][0]="Establishment Costs"; g[39][0]="Staff Welfare";
+    g[40][0]="Co-Founders"; g[41][0]="Product Dev Cost";
+    s(43,"Total Indirect Costs",0,0,0,0,0,ind);
+    s(46,"EBITDA",0,0,0,0,0,ebitda); s(47,"PBT",0,0,0,0,0,ebitda);
+    var ec=sm+ind;
+    s(50,"Employee Cost / Revenue",0,0,0,0,0,rev>0?ec/rev:0);
+    s(51,"Direct Cost %",0,0,0,0,0,rev>0?dc/rev:0);
+    s(52,"Gross Margin %",0,0,0,0,0,rev>0?gm/rev:0);
+    s(53,"S&M as % of Revenue",0,0,0,0,0,rev>0?sm/rev:0);
+    s(54,"Total Cost %",0,0,0,0,0,rev>0?(dc+sm+ind)/rev:0);
+    return g;
+  }
+  return {
+    generated:"sample",
+    tabs:[
+      {name:"YTD",  rows:sr(17028492,61,[1244542,9927550,5171400,375000,310000],2631814,13695723,2664584,2664584,2631548)},
+      {name:"April",rows:sr(6889750, 24,[40000,  5141250,1711000,0,0],          1717845, 5171905, 2353507,1502554, 1315844)},
+      {name:"May",  rows:sr(10138742,37,[1204542,4786300,3460400,375000,310000],1614924, 8523818, 6046084,1162030, 1315704)}
+    ],
+    programs:[]
+  };
+})();
+// ================================================================
+// RUNTIME — fetch live data from GAS Web App, fall back to sample
+// ================================================================
+var D = null;
+function startDashboard(data) {
+  D = data;
+  if (D.generated && D.generated !== "sample")
+    document.getElementById("genDate").textContent = "Updated " + D.generated;
+  // Build tab bar now that D is populated
+  var bar = document.getElementById("tabBar");
+  bar.innerHTML = "";
+  D.tabs.forEach(function(t, i) {
+    var b = document.createElement("button");
+    b.textContent = t.name;
+    b.className = "tab-btn" + (t.name === "YTD" ? " ytd-t" : "") + (i === 0 ? " active" : "");
+    b.onclick = (function(idx) { return function() {
+      document.querySelectorAll(".tab-btn").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      selTabIdx = idx; selMonthName = D.tabs[idx].name;
+      renderPnL(idx); showV(1);
+      document.getElementById("bcrumb").style.display = "none";
+    }; })(i);
+    bar.appendChild(b);
+  });
+  selMonthName = D.tabs[0] ? D.tabs[0].name : "YTD";
+  renderPnL(0);
+}
+if (GAS_DATA_URL) {
+  document.getElementById("loadingOverlay").style.display = "flex";
+  fetch(GAS_DATA_URL)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      document.getElementById("loadingOverlay").style.display = "none";
+      startDashboard(data);
+    })
+    .catch(function() {
+      document.getElementById("loadingOverlay").style.display = "none";
+      document.getElementById("sampleBanner").style.display = "inline-block";
+      startDashboard(SAMPLE_DATA);
+    });
+} else {
+  document.getElementById("sampleBanner").style.display = "inline-block";
+  startDashboard(SAMPLE_DATA);
+}
+// ================================================================
+// CONSTANTS
+// ================================================================
+var SKIP   = mkSet([0,1,7,23,32,43,47]);
+var TOTALS = mkSet([16,22,31,42,45,46]);
+var BOLDS  = mkSet([3,16,17,22,31,42,45,46]);
+var MANUAL = mkSet([21,27,29,34,35,37,38,39]);
+var KPIR   = mkSet([49,50,51,52,53]);
+var PCTR   = mkSet([6,18,19,49,50,51,52,53]);
+var COUNTR = mkSet([4]);  // No. of Programmes — plain integer, no ₹
+// Sections where offering columns are irrelevant (overheads — show blank, not "—")
+var OVERHEAD_SECS = mkSet(["s3","s4","s5","s6"]);
+// Offering name normaliser — handles short codes, spelling variants, mixed case
+var OFF_NORM_MAP = {
+  "lj":"Learning Journey","learning journey":"Learning Journey",
+  "ep":"Engagement Program","engagement program":"Engagement Program",
+  "engagement programme":"Engagement Program",
+  "process facilitation":"Engagement Program",
+  "process facilitation program":"Engagement Program",
+  "lps":"Learning Program Standalone",
+  "learning program standalone":"Learning Program Standalone",
+  "learning programme standalone":"Learning Program Standalone",
+  "mc":"Masterclass","masterclass":"Masterclass",
+  "obs":"Online Business Simulation",
+  "online business simulation":"Online Business Simulation",
+  "online bs":"Online Business Simulation",
+  "self paced courses":"Online Business Simulation",
+  "self-paced courses":"Online Business Simulation",
+  "self paced course":"Online Business Simulation",
+  "selfpaced courses":"Online Business Simulation"
+};
+function normOff(s) {
+  return OFF_NORM_MAP[String(s||"").toLowerCase().trim()] || String(s||"").trim();
+}
+// Fallback labels for rows whose column A is blank in the sheet
+// (total/summary rows styled by colour, not text)
+var FALLBACK_LBL = {
+  16: "Total Direct Cost",
+  17: "Gross Margin ₹",
+  22: "Adjusted Gross Margin",
+  31: "Total S&M",
+  42: "Total Indirect Costs",
+  45: "EBITDA",
+  46: "PBT (Profit Before Tax)"
+};
+var SECS = [
+  {hi:2,  id:"s0", children:[3,4,5,6]},
+  {hi:8,  id:"s1", children:[9,10,11,12,13,14,15,16]},
+  {hi:-1, id:"s2", lbl:"GROSS MARGIN", before:17, children:[17,18,19,20,21,22]},
+  {hi:24, id:"s3", children:[25,26,27,28,29,30,31]},
+  {hi:33, id:"s4", children:[34,35,36,37,38,39,40,41,42]},
+  {hi:44, id:"s5", children:[45,46]},
+  {hi:48, id:"s6", children:[49,50,51,52,53]}
+];
+var ROW_SEC = {}, IS_HDR = {}, INJ = {};
+SECS.forEach(function(s) {
+  s.children.forEach(function(r) { ROW_SEC[r] = s.id; });
+  if (s.hi >= 0) IS_HDR[s.hi] = s;
+  if (s.hi < 0)  INJ[s.before] = s;
+});
+var OFF_LONG = [
+  "Learning Journey","Engagement Program",
+  "Learning Program Standalone","Masterclass","Online Business Simulation"
+];
+var OFF_SHORT = {
+  "Learning Journey":"LJ","Engagement Program":"EP",
+  "Learning Program Standalone":"LPS","Masterclass":"MC","Online Business Simulation":"OBS"
+};
+var INR = new Intl.NumberFormat("en-IN", {maximumFractionDigits:0});
+function fv(v, isPct) {
+  if (v === "" || v === null || v === undefined) return "—";
+  var n = parseFloat(v);
+  if (isNaN(n) || n === 0) return "—";
+  if (isPct) { var p = (n > -1 && n < 1) ? n * 100 : n; return p.toFixed(1) + "%"; }
+  return "₹" + INR.format(Math.round(n));
+}
+function fvCnt(v) {
+  var n = parseInt(v) || 0;
+  return n ? String(n) : "—";
+}
+function fvc(v) {
+  var n = Math.round(parseFloat(v) || 0);
+  return n ? "₹" + INR.format(n) : "—";
+}
+function mkSet(a) { var s = {}; a.forEach(function(x) { s[x] = true; }); return s; }
+// ================================================================
+// VIEW MANAGEMENT
+// ================================================================
+var selTabIdx = 0, selMonthName = "", selOffering = "";
+function showV(n) {
+  ["v1","v2","v3"].forEach(function(id) {
+    document.getElementById(id).style.display = (id === "v"+n) ? "block" : "none";
+  });
+}
+function setBcrumb(parts) {
+  var b = document.getElementById("bcrumb");
+  b.style.display = "flex"; b.innerHTML = "";
+  // Helper chip — makes it clear the path is the way to navigate back
+  var hint = document.createElement("span");
+  hint.className = "bc-hint";
+  hint.textContent = "↩ Path — click a step to go back";
+  b.appendChild(hint);
+  parts.filter(Boolean).forEach(function(p, i) {
+    if (i > 0) { var sep = document.createElement("span"); sep.className = "bc-sep"; sep.textContent = " › "; b.appendChild(sep); }
+    var el = document.createElement("span");
+    if (p.fn) { el.className = "bc-link"; el.textContent = p.lbl; el.onclick = p.fn; el.title = "Go back to " + p.lbl; }
+    else       { el.className = "bc-cur";  el.textContent = p.lbl; }
+    b.appendChild(el);
+  });
+}
+// ================================================================
+// TABS — built inside startDashboard() after data loads
+// ================================================================
+// ================================================================
+// P&L TABLE
+// ================================================================
+function mkEl(tag, cls, text) {
+  var el = document.createElement(tag);
+  if (cls)  el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function mkSecHdr(lbl, id) {
+  var tr = mkEl("tr","sec-hdr"); tr.dataset.sid = id;
+  tr.onclick = function() { toggleSec(this); };
+  var td = mkEl("td","tl"); td.colSpan = 7;
+  var sp = mkEl("span","arrow"); sp.textContent = "▶";
+  td.appendChild(sp); td.appendChild(document.createTextNode(lbl));
+  tr.appendChild(td); return tr;
+}
+function toggleSec(el) {
+  var id = el.dataset.sid, closed = el.classList.toggle("closed");
+  document.querySelectorAll("tr.sec-child[data-par='" + id + "']").forEach(function(r) {
+    r.classList.toggle("hidden", closed);
+  });
+}
+function renderPnL(tabIdx) {
+  var rows = D.tabs[tabIdx].rows;
+  var thead = document.getElementById("pHead");
+  var tbody = document.getElementById("pBody");
+  var htr = mkEl("tr");
+  var itemTh = mkEl("th","hl");
+  itemTh.appendChild(document.createTextNode("Item"));
+  itemTh.appendChild(mkEl("span","hdr-hint","click a column to open detailed view →"));
+  htr.appendChild(itemTh);
+  OFF_LONG.forEach(function(o) {
+    var th = mkEl("th","th-off",o);
+    th.title = "Click to open " + o + " — programme & workshop detail";
+    (function(off) { th.onclick = function() { showPrograms(D.tabs[tabIdx].name, off); }; })(o);
+    htr.appendChild(th);
+  });
+  htr.appendChild(mkEl("th","ht","Total"));
+  thead.innerHTML = ""; thead.appendChild(htr);
+  tbody.innerHTML = "";
+  for (var i = 0; i < Math.min(54, rows.length); i++) {
+    var row = rows[i], lbl = row[0] || FALLBACK_LBL[i] || "";
+    if (INJ[i]) tbody.appendChild(mkSecHdr(INJ[i].lbl, INJ[i].id));
+    if (SKIP[i]) continue;
+    if (!lbl && !row[6]) continue;
+    if (IS_HDR[i]) { tbody.appendChild(mkSecHdr(lbl || row[0], IS_HDR[i].id)); continue; }
+    var isPct  = !!PCTR[i];
+    var isCnt  = !!COUNTR[i];
+    var isTot  = !!TOTALS[i];
+    var isBold = !!BOLDS[i];
+    var isMan  = !!MANUAL[i];
+    var isKpi  = !!KPIR[i];
+    var secId  = ROW_SEC[i] || "";
+    var tr = mkEl("tr", "sec-child"
+      + (isTot  ? " r-tot"    : isBold ? " r-bold" : "")
+      + (isMan  ? " r-manual" : "")
+      + (isKpi  ? " r-kpi"    : ""));
+    if (secId) tr.dataset.par = secId;
+    tr.appendChild(mkEl("td","tl",lbl));
+    var isOverhead = !!OVERHEAD_SECS[secId];
+    for (var c = 1; c <= 5; c++) {
+      var cv = row[c];
+      var display = isOverhead ? "" : (isPct ? fv(cv, true) : isCnt ? fvCnt(cv) : fv(cv, false));
+      var td = mkEl("td","tn",display);
+      if (cv && parseFloat(cv) < 0) td.classList.add("neg");
+      if (isPct) td.classList.add("pct-c");
+      if (i === 3 && cv && parseFloat(cv) > 0) {
+        td.classList.add("off-link");
+        td.title = "Click to open " + OFF_LONG[c-1] + " programmes";
+        (function(off) { td.onclick = function(e) { e.stopPropagation(); showPrograms(D.tabs[tabIdx].name, off); }; })(OFF_LONG[c-1]);
+      }
+      tr.appendChild(td);
+    }
+    var tv = row[6];
+    var tdisplay = isPct ? fv(tv, true) : isCnt ? fvCnt(tv) : fv(tv, false);
+    var ttd = mkEl("td","tt"+(isPct?" pct-c":""),tdisplay);
+    if (tv && parseFloat(tv) < 0) ttd.classList.add("neg");
+    tr.appendChild(ttd);
+    tbody.appendChild(tr);
+  }
+  document.querySelectorAll(".sec-hdr").forEach(function(h) {
+    h.classList.remove("closed");
+    var id = h.dataset.sid;
+    document.querySelectorAll("tr.sec-child[data-par='"+id+"']").forEach(function(r) { r.classList.remove("hidden"); });
+  });
+}
+// ================================================================
+// PROGRAMMES VIEW
+// ================================================================
+function showPrograms(monthName, offeringFilter) {
+  selMonthName = monthName; selOffering = offeringFilter || "";
+  showV(2);
+  var isYTD = (monthName === "YTD");
+  setBcrumb([
+    {lbl:"P&L", fn:function() { showV(1); document.getElementById("bcrumb").style.display="none"; }},
+    {lbl:monthName},
+    offeringFilter ? {lbl:OFF_SHORT[offeringFilter]||offeringFilter} : null
+  ]);
+  // Only show programmes whose month actually exists as a tab in the MIS.
+  // (e.g. hide August deals until the August tab has been synced.)
+  var validMonths = {};
+  (D.tabs||[]).forEach(function(t) { if (t.name && t.name !== "YTD") validMonths[t.name] = true; });
+  var all = (D.programs||[]).filter(function(p) {
+    if (!validMonths[p.month]) return false;
+    return isYTD || (p.month === monthName);
+  });
+  // Normalise stored offering names once so all matching below is consistent
+  all = all.map(function(p) {
+    return Object.assign({}, p, {offering: normOff(p.offering)});
+  });
+  var normFilter = offeringFilter ? normOff(offeringFilter) : "";
+  document.getElementById("v2Title").textContent = (normFilter||"All Programmes") + " — " + monthName;
+  renderProgList(all, normFilter);
+  var filt = document.getElementById("v2Filter");
+  filt.innerHTML = "";
+  var seenOff = {};
+  all.forEach(function(p) { seenOff[p.offering] = true; });
+  var allBtn = mkEl("button","off-pill"+(!normFilter?" sel":""),"All");
+  allBtn.onclick = function() {
+    selOffering = "";
+    document.querySelectorAll(".off-pill").forEach(function(b) { b.classList.remove("sel"); });
+    allBtn.classList.add("sel");
+    renderProgList(all, "");
+  };
+  filt.appendChild(allBtn);
+  Object.keys(seenOff).sort().forEach(function(o) {
+    var btn = mkEl("button","off-pill"+(o===normFilter?" sel":""), OFF_SHORT[o]||o);
+    btn.onclick = (function(off,b) { return function() {
+      selOffering = off;
+      document.querySelectorAll(".off-pill").forEach(function(x) { x.classList.remove("sel"); });
+      b.classList.add("sel");
+      renderProgList(all, off);
+    }; })(o, btn);
+    filt.appendChild(btn);
+  });
+}
+function renderProgList(all, offeringFilter) {
+  var list = offeringFilter ? all.filter(function(p) { return p.offering===offeringFilter; }) : all;
+  list = list.slice().sort(function(a,b) {
+    var da = a.date||"", db = b.date||"";
+    return da < db ? -1 : da > db ? 1 : 0;
+  });
+  document.getElementById("v2Sub").textContent = list.length + " programme" + (list.length!==1?"s":"");
+  var pills = document.getElementById("v2Pills"); pills.innerHTML = "";
+  var totRev=0, totCost=0, totGM=0;
+  list.forEach(function(p) { totRev+=p.revenue; totCost+=(p.costs?p.costs.total:0); totGM+=(p.gm||0); });
+  var gmPct = totRev > 0 ? (totGM/totRev*100).toFixed(1) : "—";
+  function addPill(lbl,val,sub) {
+    var d=mkEl("div","pill"); d.appendChild(mkEl("div","pill-lbl",lbl));
+    d.appendChild(mkEl("div","pill-val",val));
+    if(sub) d.appendChild(mkEl("div","pill-sub",sub));
+    pills.appendChild(d);
+  }
+  addPill("Programmes", list.length, "");
+  addPill("Revenue", fvc(totRev), "");
+  addPill("Direct Cost", fvc(totCost), "");
+  addPill("Gross Margin", fvc(totGM), gmPct!=="—"?gmPct+"%":"");
+  var tbody = document.getElementById("v2Body"); tbody.innerHTML = "";
+  if (list.length === 0) {
+    var tr=mkEl("tr"); var td=mkEl("td","","");
+    td.colSpan=9; td.style.cssText="text-align:center;padding:36px;color:#8aabbb";
+    td.textContent = (D.programs&&D.programs.length===0)
+      ? "Run the GAS Export to load programme-level data."
+      : "No programmes for this selection.";
+    tr.appendChild(td); tbody.appendChild(tr);
+    document.getElementById("v2Note").textContent = ""; return;
+  }
+  list.forEach(function(p) {
+    var tr = mkEl("tr","prog-row");
+    tr.onclick = (function(prog) { return function() { showProgDetail(prog); }; })(p);
+    function addTd(cls,text) { tr.appendChild(mkEl("td",cls,text||"—")); }
+    addTd("tl",p.code);
+    var nameTd=mkEl("td","tl"); nameTd.style.paddingLeft="14px";
+    nameTd.textContent = [(p.client||""),(p.title||"")].filter(Boolean).join(" · ");
+    tr.appendChild(nameTd);
+    var offTd=mkEl("td","tl"); offTd.style.paddingLeft="14px";
+    offTd.appendChild(mkEl("span","badge",OFF_SHORT[p.offering]||p.offering));
+    tr.appendChild(offTd);
+    addTd("tn", p.date ? (function(d){var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d;})(p.date) : "—");
+    addTd("tt", fvc(p.revenue));
+    addTd("tn", p.costs?fvc(p.costs.total):"—");
+    var gmc=(p.gmPct>=60)?"tn gm-hi":(p.gmPct>=40)?"tn gm-md":"tn gm-lo";
+    addTd(gmc, fvc(p.gm));
+    addTd(gmc, (p.gmPct||0).toFixed(1)+"%");
+    tbody.appendChild(tr);
+  });
+  document.getElementById("v2Note").textContent = "";
+}
+// ================================================================
+// PROGRAMME DETAIL
+// ================================================================
+function showProgDetail(p) {
+  showV(3);
+  setBcrumb([
+    {lbl:"P&L", fn:function() { showV(1); document.getElementById("bcrumb").style.display="none"; }},
+    {lbl:p.month||selMonthName, fn:function() { showPrograms(selMonthName,selOffering); }},
+    {lbl:OFF_SHORT[p.offering]||p.offering, fn:function() { showPrograms(selMonthName,selOffering); }},
+    {lbl:p.code}
+  ]);
+  document.getElementById("v3Title").textContent = p.code+(p.client?" — "+p.client:"");
+  document.getElementById("v3Sub").textContent = [p.offering,p.city,p.date?p.date.slice(0,7):""].filter(Boolean).join(" · ");
+  var grid=document.getElementById("v3Grid"); grid.innerHTML="";
+  var infoBox=mkEl("div","detail-box"); infoBox.appendChild(mkEl("h4","","Programme Info"));
+  function drow(lbl,val,isTot) {
+    var d=mkEl("div","d-row"+(isTot?" total":""));
+    d.appendChild(mkEl("span","d-lbl",lbl)); d.appendChild(mkEl("span","d-val",val||"—"));
+    infoBox.appendChild(d);
+  }
+  drow("Code",p.code); drow("Offering",p.offering); drow("Client",p.client);
+  if(p.title) drow("Title",p.title);
+  if(p.date)  drow("Date",p.date);
+  if(p.days)  drow("Days",String(p.days));
+  if(p.pax)   drow("Participants",String(p.pax));
+  if(p.city)  drow("Location",p.city);
+  if(p.fac)   drow("Facilitator",p.fac);
+  drow("Month",p.month);
+  drow("Revenue",fvc(p.revenue),true);
+  grid.appendChild(infoBox);
+  var costBox=mkEl("div","detail-box"); costBox.appendChild(mkEl("h4","","Direct Cost Breakdown"));
+  var c=p.costs||{};
+  function crow(lbl,val,isTot) {
+    var d=mkEl("div","d-row"+(isTot?" total":""));
+    d.appendChild(mkEl("span","d-lbl",lbl)); d.appendChild(mkEl("span","d-val",fvc(val)));
+    costBox.appendChild(d);
+  }
+  crow("Facilitator (FACI)",c.faci);
+  crow("External Facilitator (Co-FACI)",c.coFaci);
+  crow("Air Travel",c.air);
+  crow("Accommodation",c.accom);
+  crow("Material",c.matl);
+  crow("Programme Expenses",c.pexp);
+  crow("Total Direct Cost",c.total,true);
+  grid.appendChild(costBox);
+  var strip=document.getElementById("v3GM"); strip.innerHTML="";
+  strip.appendChild(mkEl("div","g-lbl","Gross Margin (Revenue − Direct Cost)"));
+  var right=document.createElement("div"); right.style.cssText="display:flex;align-items:baseline";
+  var gmCls=(p.gmPct>=60)?"g-val gm-hi":(p.gmPct>=40)?"g-val gm-md":"g-val gm-lo";
+  right.appendChild(mkEl("span",gmCls,fvc(p.gm)));
+  right.appendChild(mkEl("span","g-pct "+gmCls.replace("g-val","")," ("+(p.gmPct||0).toFixed(1)+"%)"));
+  strip.appendChild(right);
+}
+// ================================================================
+// INIT — handled by startDashboard() above
+// ================================================================
+</script>
+</body>
+</html>
